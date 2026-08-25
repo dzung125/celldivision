@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중3 과학 - 체세포 분열과 감수 분열 탐구 웹앱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f8fafc;
+            user-select: none;
+        }
+        .canvas-container {
+            position: relative;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.04);
+        }
+        .active-tab {
+            border-bottom: 3px solid #2563eb;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center py-3 gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md">
+                    <i class="fa-solid font-bold text-xl fa-dna"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">중3 과학 : 세포 분열 탐구 웹앱</h1>
+                    <p class="text-xs text-slate-500 font-medium">체세포 분열과 감수 분열의 연속 애니메이션 및 단계별 비교</p>
+                </div>
+            </div>
+
+            <!-- Tab Switcher -->
+            <nav class="flex bg-slate-100 p-1 rounded-xl text-sm font-semibold text-slate-600 w-full sm:w-auto overflow-x-auto">
+                <button onclick="switchTab('mitosis')" id="tab-mitosis" class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition-all active-tab flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-circle-nodes"></i> 체세포 분열
+                </button>
+                <button onclick="switchTab('meiosis')" id="tab-meiosis" class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-diagram-project"></i> 감수 분열
+                </button>
+                <button onclick="switchTab('compare')" id="tab-compare" class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-scale-balanced"></i> 두 분열 비교
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 text-blue-600 bg-white shadow-sm">
+                    <i class="fa-solid fa-graduation-cap"></i> 퀴즈 풀기
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+
+        <!-- ========================================== -->
+        <!-- 1. MITOSIS TAB (체세포 분열) -->
+        <!-- ========================================== -->
+        <div id="section-mitosis" class="space-y-6">
+            <!-- Controls Header -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="bg-blue-100 text-blue-700 px-2.5 py-1 rounded-md text-xs">체세포 분열</span>
+                        단계별 염색체 연속 변화 관찰
+                    </h2>
+                    <div class="flex items-center gap-2">
+                        <button onclick="togglePlay('mitosis')" id="btn-mitosis-play" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-play"></i> 자동 재생
+                        </button>
+                        <button onclick="repeatCurrentStage('mitosis')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-rotate-right"></i> 이 단계 반복
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stage Progress Buttons -->
+                <div class="grid grid-cols-5 gap-2 text-center text-xs font-bold">
+                    <button onclick="setStage('mitosis', 0)" id="m-stage-0" class="p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 transition">
+                        1. 분열 전(간기)
+                    </button>
+                    <button onclick="setStage('mitosis', 1)" id="m-stage-1" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                        2. 전기
+                    </button>
+                    <button onclick="setStage('mitosis', 2)" id="m-stage-2" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                        3. 중기
+                    </button>
+                    <button onclick="setStage('mitosis', 3)" id="m-stage-3" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                        4. 후기
+                    </button>
+                    <button onclick="setStage('mitosis', 4)" id="m-stage-4" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                        5. 말기
+                    </button>
+                </div>
+
+                <!-- DNA Replication Sub-toggle for Interphase -->
+                <div id="mitosis-dna-toggle-container" class="mt-3 p-2 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs font-bold">
+                    <span class="text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-vial-circle-check text-blue-600"></i> 간기 DNA 상태 관찰:
+                    </span>
+                    <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
+                        <button onclick="setMitosisDnaState(false)" id="btn-m-dna-pre" class="px-3 py-1 rounded-md bg-white shadow text-blue-700 transition">
+                            DNA 복제 전
+                        </button>
+                        <button onclick="setMitosisDnaState(true)" id="btn-m-dna-post" class="px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
+                            DNA 복제 후
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas & Information Card -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center">
+                    <div class="w-full flex justify-between items-center mb-2 px-1">
+                        <span id="mitosis-stage-badge" class="font-bold text-slate-800 text-sm bg-slate-100 px-3 py-1 rounded-full">
+                            📍 분열 전 (간기)
+                        </span>
+                        <span class="text-xs text-slate-500 font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-circle-info text-blue-500"></i> 화면을 보며 활동지에 직접 그려보세요!
+                        </span>
+                    </div>
+
+                    <div class="w-full aspect-square max-w-[480px] bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-center relative overflow-hidden">
+                        <canvas id="mitosisCanvas" width="480" height="480" class="w-full h-full object-contain"></canvas>
+                    </div>
+
+                    <div class="flex items-center justify-between w-full mt-3 text-xs text-slate-500 px-2">
+                        <span>🔴 큰 염색체/염색사 (빨강)</span>
+                        <span>🔵 작은 염색체/염색사 (파랑)</span>
+                    </div>
+                </div>
+
+                <!-- Stage Explanation Card -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 border-b border-slate-100 pb-3 mb-3 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-blue-600"></i>
+                            <span id="mitosis-title">분열 전 (간기) 핵심 특징</span>
+                        </h3>
+                        
+                        <ul id="mitosis-desc-list" class="space-y-3 text-sm text-slate-700 font-medium">
+                            <!-- Populated dynamically via JS -->
+                        </ul>
+
+                        <div class="mt-5 p-3.5 bg-blue-50/80 rounded-xl border border-blue-100">
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">염색체 및 유전 물질 상태</h4>
+                            <p id="mitosis-count-info" class="text-xs font-semibold text-blue-900">
+                                DNA 복제 전 상태로, 얇은 실 형태(염색사)로 풀어져 있습니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. MEIOSIS TAB (감수 분열) -->
+        <!-- ========================================== -->
+        <div id="section-meiosis" class="space-y-6 hidden">
+            <!-- Controls Header -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-purple-100 text-purple-700 px-2.5 py-1 rounded-md text-xs font-bold">감수 분열</span>
+                        <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-bold">
+                            <button onclick="setMeiosisDiv(1)" id="btn-div-1" class="px-3 py-1 rounded-md bg-white shadow-sm text-purple-700">감수 1분열</button>
+                            <button onclick="setMeiosisDiv(2)" id="btn-div-2" class="px-3 py-1 rounded-md text-slate-600">감수 2분열</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="togglePlay('meiosis')" id="btn-meiosis-play" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-play"></i> 자동 재생
+                        </button>
+                        <button onclick="repeatCurrentStage('meiosis')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-rotate-right"></i> 이 단계 반복
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Meiosis Stage Buttons -->
+                <div class="grid grid-cols-5 gap-2 text-center text-xs font-bold" id="meiosis-steps-container">
+                    <!-- Dynamic Generation -->
+                </div>
+
+                <!-- DNA Replication Sub-toggle for Meiosis 1 Interphase -->
+                <div id="meiosis-dna-toggle-container" class="mt-3 p-2 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs font-bold">
+                    <span class="text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-vial-circle-check text-purple-600"></i> 간기 DNA 상태 관찰:
+                    </span>
+                    <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
+                        <button onclick="setMeiosisDnaState(false)" id="btn-mei-dna-pre" class="px-3 py-1 rounded-md bg-white shadow text-purple-700 transition">
+                            DNA 복제 전
+                        </button>
+                        <button onclick="setMeiosisDnaState(true)" id="btn-mei-dna-post" class="px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
+                            DNA 복제 후
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas & Explanation Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center">
+                    <div class="w-full flex justify-between items-center mb-2 px-1">
+                        <span id="meiosis-stage-badge" class="font-bold text-slate-800 text-sm bg-purple-50 text-purple-800 px-3 py-1 rounded-full">
+                            📍 감수 1분열 전기
+                        </span>
+                        <span class="text-xs text-slate-500 font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-circle-info text-purple-500"></i> 2가 염색체의 형성과 분리를 주의 깊게 보세요
+                        </span>
+                    </div>
+
+                    <div class="w-full aspect-square max-w-[480px] bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-center relative overflow-hidden">
+                        <canvas id="meiosisCanvas" width="480" height="480" class="w-full h-full object-contain"></canvas>
+                    </div>
+
+                    <div class="flex items-center justify-between w-full mt-3 text-xs text-slate-500 px-2">
+                        <span>💜 2가 염색체: 상동 염색체 2개가 기밀하게 밀착 접합</span>
+                        <span>크기별 상동염색체 접합 관찰</span>
+                    </div>
+                </div>
+
+                <!-- Stage Explanation Card -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 border-b border-slate-100 pb-3 mb-3 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-purple-600"></i>
+                            <span id="meiosis-title">감수 1분열 전기 특징</span>
+                        </h3>
+                        
+                        <ul id="meiosis-desc-list" class="space-y-3 text-sm text-slate-700 font-medium">
+                            <!-- Populated dynamically via JS -->
+                        </ul>
+
+                        <div class="mt-5 p-3.5 bg-purple-50/80 rounded-xl border border-purple-100">
+                            <h4 class="text-xs font-bold text-purple-800 uppercase tracking-wider mb-1">염색체 수 및 상태 변화</h4>
+                            <p id="meiosis-count-info" class="text-xs font-semibold text-purple-900">
+                                상동 염색체가 접합하여 2가 염색체를 형성합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 3. COMPARISON TAB (두 분열 비교) -->
+        <!-- ========================================== -->
+        <div id="section-compare" class="space-y-6 hidden">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced text-blue-600"></i> 체세포 분열 vs 감수 분열 비교 관찰
+                </h2>
+                <p class="text-sm text-slate-600">
+                    각 분열의 단계를 자유롭게 직접 선택하고 자동 재생하여 염색체의 움직임 차이를 직관적으로 비교해보세요.
+                </p>
+            </div>
+
+            <!-- Side by Side Animation Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Mitosis Side Card -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-blue-200 border-t-4 border-t-blue-500 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-blue-700 flex items-center gap-2">
+                            <span>체세포 분열</span>
+                            <span class="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full font-semibold">1회 분열</span>
+                        </h3>
+                        <button onclick="togglePlay('compareMitosis')" id="btn-cmp-mitosis-play" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition">
+                            <i class="fa-solid fa-play"></i> 자동 재생
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1 text-[11px] font-bold">
+                        <button onclick="setStage('compareMitosis', 0)" id="cmp-m-0" class="p-1.5 rounded-lg border border-blue-600 bg-blue-50 text-blue-700">간기</button>
+                        <button onclick="setStage('compareMitosis', 1)" id="cmp-m-1" class="p-1.5 rounded-lg border border-slate-200 text-slate-600">전기</button>
+                        <button onclick="setStage('compareMitosis', 2)" id="cmp-m-2" class="p-1.5 rounded-lg border border-slate-200 text-slate-600">중기</button>
+                        <button onclick="setStage('compareMitosis', 3)" id="cmp-m-3" class="p-1.5 rounded-lg border border-slate-200 text-slate-600">후기</button>
+                        <button onclick="setStage('compareMitosis', 4)" id="cmp-m-4" class="p-1.5 rounded-lg border border-slate-200 text-slate-600">말기</button>
+                    </div>
+                    
+                    <div class="aspect-square max-h-[320px] mx-auto bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center">
+                        <canvas id="compareMitosisCanvas" width="360" height="360" class="w-full h-full object-contain"></canvas>
+                    </div>
+
+                    <ul class="space-y-1.5 text-xs text-slate-700 font-medium pt-1">
+                        <li>• <b>중기:</b> 염색체가 세포 중앙에 <b>1줄로 배열</b></li>
+                        <li>• <b>후기:</b> <b>염색분체</b>가 분리되어 이동</li>
+                        <li>• <b>말기:</b> 각 딸세포 핵 안에 <b>큰/작은 빨강/파랑 염색사</b> 복원</li>
+                    </ul>
+                </div>
+
+                <!-- Meiosis Side Card -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-purple-200 border-t-4 border-t-purple-500 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-lg font-bold text-purple-700">감수 분열</h3>
+                            <div class="inline-flex rounded-md bg-slate-100 p-0.5 text-[10px] font-bold">
+                                <button onclick="setCmpMeiosisDiv(1)" id="cmp-btn-div-1" class="px-2 py-0.5 rounded bg-white shadow text-purple-700">1분열</button>
+                                <button onclick="setCmpMeiosisDiv(2)" id="cmp-btn-div-2" class="px-2 py-0.5 rounded text-slate-600">2분열</button>
+                            </div>
+                        </div>
+                        <button onclick="togglePlay('compareMeiosis')" id="btn-cmp-meiosis-play" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg text-xs font-bold transition">
+                            <i class="fa-solid fa-play"></i> 자동 재생
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1 text-[11px] font-bold" id="cmp-meiosis-stage-btns">
+                        <!-- JS Dynamic -->
+                    </div>
+                    
+                    <div class="aspect-square max-h-[320px] mx-auto bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center">
+                        <canvas id="compareMeiosisCanvas" width="360" height="360" class="w-full h-full object-contain"></canvas>
+                    </div>
+
+                    <ul class="space-y-1.5 text-xs text-slate-700 font-medium pt-1">
+                        <li>• <b>1분열 전기/중기:</b> 상동 염색체끼리 밀착하여 <b>2가 염색체</b> 형성</li>
+                        <li>• <b>1분열 후기:</b> 상동 염색체 분리 (염색체 수 반감)</li>
+                        <li>• <b>2분열 말기:</b> 4개 딸세포 각 핵 안에 <b>큰 실 1개, 작은 실 1개</b> 복원</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+                <h3 class="font-bold text-slate-900 mb-3 text-sm">📊 체세포 분열 vs 감수 분열 핵심 개념 비교표</h3>
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th class="p-3 font-bold">구분</th>
+                            <th class="p-3 font-bold text-blue-700">체세포 분열</th>
+                            <th class="p-3 font-bold text-purple-700">감수 분열</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium text-slate-800">
+                        <tr>
+                            <td class="p-3 bg-slate-50 font-semibold">분열 횟수</td>
+                            <td class="p-3">1회</td>
+                            <td class="p-3">연속 2회 (1분열, 2분열)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 bg-slate-50 font-semibold">2가 염색체 형성</td>
+                            <td class="p-3 text-rose-500 font-bold">X (형성 안 함)</td>
+                            <td class="p-3 text-emerald-600 font-bold">O (1분열 전기에 형성)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 bg-slate-50 font-semibold">딸세포 수</td>
+                            <td class="p-3">2개</td>
+                            <td class="p-3">4개</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 bg-slate-50 font-semibold">염색체 수 변화</td>
+                            <td class="p-3">변화 없음 ($2n \rightarrow 2n$)</td>
+                            <td class="p-3">절반으로 감소 ($2n \rightarrow n$)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 4. QUIZ TAB (퀴즈 풀기) -->
+        <!-- ========================================== -->
+        <div id="section-quiz" class="space-y-6 hidden">
+            <!-- Quiz Config Screen -->
+            <div id="quiz-config-screen" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 max-w-2xl mx-auto text-center space-y-6">
+                <div class="inline-flex p-3 bg-blue-100 text-blue-600 rounded-2xl text-2xl">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">맞춤형 단계별 퀴즈 풀기</h2>
+                    <p class="text-xs text-slate-500 mt-1">분열 유형과 난이도를 선택하여 개념 점검 퀴즈를 풀어보세요!</p>
+                </div>
+
+                <!-- Category Selector -->
+                <div class="space-y-2 text-left">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">1. 분열 유형 선택</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="selectQuizCategory('mitosis')" id="qcat-mitosis" class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-xs sm:text-sm text-center transition">
+                            체세포 분열
+                        </button>
+                        <button onclick="selectQuizCategory('meiosis')" id="qcat-meiosis" class="p-3 rounded-xl border-2 border-slate-200 text-slate-700 font-bold text-xs sm:text-sm text-center hover:bg-slate-50 transition">
+                            감수 분열
+                        </button>
+                        <button onclick="selectQuizCategory('both')" id="qcat-both" class="p-3 rounded-xl border-2 border-slate-200 text-slate-700 font-bold text-xs sm:text-sm text-center hover:bg-slate-50 transition">
+                            둘 다 (혼합)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level Selector -->
+                <div class="space-y-2 text-left">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">2. 퀴즈 유형 선택</label>
+                    <div class="space-y-2">
+                        <button onclick="selectQuizLevel(1)" id="qlvl-1" class="w-full p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/50 text-left flex items-center justify-between transition">
+                            <div>
+                                <span class="font-bold text-sm text-slate-800 block">1단계: 단계 이름 맞추기</span>
+                                <span class="text-xs text-slate-500">랜덤으로 제시되는 염색체 그림을 보고 어느 단계인지 선택</span>
+                            </div>
+                            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-bold">기본</span>
+                        </button>
+                        <button onclick="selectQuizLevel(2)" id="qlvl-2" class="w-full p-3.5 rounded-xl border-2 border-slate-200 hover:bg-slate-50 text-left flex items-center justify-between transition">
+                            <div>
+                                <span class="font-bold text-sm text-slate-800 block">2단계: 단계별 특징 빈칸 단답형</span>
+                                <span class="text-xs text-slate-500">단계별 주요 설명에 뚫린 빈칸 핵심 단어 단답형 작성</span>
+                            </div>
+                            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded font-bold">응용</span>
+                        </button>
+                        <button onclick="selectQuizLevel(3)" id="qlvl-3" class="w-full p-3.5 rounded-xl border-2 border-slate-200 hover:bg-slate-50 text-left flex items-center justify-between transition">
+                            <div>
+                                <span class="font-bold text-sm text-slate-800 block">3단계: 체세포 vs 감수 분열 비교 종합 심화</span>
+                                <span class="text-xs text-slate-500">체세포 후기 vs 감수1분열 후기 등 구별 종합 심화 문제</span>
+                            </div>
+                            <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded font-bold">심화</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="startQuizSession()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition text-base">
+                    🚀 퀴즈 시작하기
+                </button>
+            </div>
+
+            <!-- Quiz Active Screen -->
+            <div id="quiz-active-screen" class="hidden max-w-3xl mx-auto space-y-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span id="quiz-badge-category" class="text-xs font-bold bg-blue-100 text-blue-700 px-2.5 py-1 rounded-md">체세포 분열</span>
+                        <span id="quiz-badge-level" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">1단계</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-700">
+                        문제 <span id="quiz-current-num" class="text-blue-600 text-base">1</span> / <span id="quiz-total-num">5</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                    <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                        <!-- Populated by JS -->
+                    </h3>
+
+                    <div id="quiz-canvas-wrapper" class="w-full aspect-video max-h-[260px] bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden">
+                        <canvas id="quizCanvas" width="360" height="200" class="object-contain max-h-full"></canvas>
+                    </div>
+
+                    <div id="quiz-input-area" class="space-y-3 pt-2">
+                        <!-- Options or Textbox -->
+                    </div>
+
+                    <div id="quiz-action-area" class="pt-2">
+                        <button onclick="submitQuizAnswer()" id="btn-submit-quiz" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition">
+                            정답 제출하기
+                        </button>
+                    </div>
+
+                    <div id="quiz-result-box" class="hidden p-4 rounded-xl border space-y-2">
+                        <div class="flex items-center gap-2 font-bold text-base" id="quiz-result-title">
+                            <!-- Feedback -->
+                        </div>
+                        <p id="quiz-result-explanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                            <!-- Explanation -->
+                        </p>
+                        <div class="pt-2">
+                            <button onclick="nextQuizQuestion()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-lg transition">
+                                다음 문제로 이동 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /* ===================================================================
+         * GLOBAL STATE MANAGEMENT
+         * =================================================================== */
+        let currentTab = 'mitosis';
+
+        // Replication status toggles for Interphase (false = 복제 전, true = 복제 후)
+        let mitosisDnaReplicated = false;
+        let meiosisDnaReplicated = false;
+
+        const animStates = {
+            mitosis: {
+                targetStage: 0,
+                progress: 0,
+                isPlaying: false,
+                lastTime: null
+            },
+            meiosis: {
+                div: 1,
+                targetStage: 0,
+                progress: 0,
+                isPlaying: false,
+                lastTime: null
+            },
+            compareMitosis: {
+                targetStage: 0,
+                progress: 0,
+                isPlaying: false,
+                lastTime: null
+            },
+            compareMeiosis: {
+                div: 1,
+                targetStage: 0,
+                progress: 0,
+                isPlaying: false,
+                lastTime: null
+            }
+        };
+
+        let quizCategory = 'mitosis'; 
+        let quizLevel = 1;            
+        let currentQuizIndex = 0;
+        let quizQuestions = [];
+        let userScore = 0;
+
+        /* ===================================================================
+         * DATA DEFINITIONS: STAGES TEXT & DESCRIPTIONS
+         * =================================================================== */
+        const MITOSIS_DATA = [
+            {
+                name: "분열 전 (간기)",
+                badge: "📍 분열 전 (간기)",
+                desc: [
+                    "<b>핵막이 뚜렷하게 존재</b>하며, 유전 물질이 얇은 실 형태(염색사)로 풀어져 있습니다.",
+                    "세포 분열을 준비하면서 <b>DNA를 복제</b>합니다."
+                ],
+                countPre: "상태: DNA 복제 전 (큰 실 빨강 1, 큰 실 파랑 1, 작은 실 빨강 1, 작은 실 파랑 1)",
+                countPost: "상태: DNA 복제 후 (큰 실 빨강 2, 큰 실 파랑 2, 작은 실 빨강 2, 작은 실 파랑 2)"
+            },
+            {
+                name: "전기",
+                badge: "📍 전기",
+                desc: [
+                    "풀어져 있던 염색사가 응축하여 <b>X자 모양의 염색체</b>가 나타납니다.",
+                    "<b>핵막이 사라지고</b> 양쪽 극에서 방추사가 형성되기 시작합니다."
+                ],
+                count: "염색체 상태: 4개의 독립된 염색체 (각각 2개의 염색분체로 구성)"
+            },
+            {
+                name: "중기",
+                badge: "📍 중기",
+                desc: [
+                    "염색체가 세포 <b>가운데(세포 적도면)에 1줄로 배열</b>합니다.",
+                    "염색체의 모양과 수를 관찰하기에 가장 좋은 시기입니다."
+                ],
+                count: "배열: 세포 중앙에 1줄 정렬"
+            },
+            {
+                name: "후기",
+                badge: "📍 후기",
+                desc: [
+                    "각 염색체의 <b>염색분체가 분리</b>되어 방추사에 의해 세포 양 극으로 끌려갑니다.",
+                    "동일한 유전 정보가 양쪽 끝으로 나뉘어 이동합니다."
+                ],
+                count: "분리 대상: ★ 염색분체 분리 ★"
+            },
+            {
+                name: "말기",
+                badge: "📍 말기",
+                desc: [
+                    "양 극에 도달한 염색체가 다시 풀어져 핵막 안에 <b>염색사</b>로 들어갑니다.",
+                    "각 세포 안에는 <b>큰 빨강 1, 큰 파랑 1, 작은 빨강 1, 작은 파랑 1</b> 염색사가 들어있습니다.",
+                    "세포질 분열이 일어나 모세포와 염색체 구성이 동일한 <b>2개의 딸세포</b>가 완성됩니다."
+                ],
+                count: "결과: 각 세포 핵 내부 (큰 빨강1, 큰 파랑1, 작은 빨강1, 작은 파랑1) / Daughter Cells 2개"
+            }
+        ];
+
+        const MEIOSIS_DIV1_DATA = [
+            {
+                name: "분열 전 (간기)",
+                badge: "📍 감수 1분열 간기",
+                desc: [
+                    "<b>핵막이 존재</b>하며, 유전 물질이 얇은 실 형태(염색사)로 풀어져 있습니다.",
+                    "세포 분열을 준비하며 DNA가 복제됩니다."
+                ],
+                countPre: "상태: DNA 복제 전 (큰 실 빨강 1, 큰 실 파랑 1, 작은 실 빨강 1, 작은 실 파랑 1)",
+                countPost: "상태: DNA 복제 후 (큰 실 빨강 2, 큰 실 파랑 2, 작은 실 빨강 2, 작은 실 파랑 2)"
+            },
+            {
+                name: "전기",
+                badge: "📍 감수 1분열 전기",
+                desc: [
+                    "모양과 크기가 같은 상동 염색체끼리 아주 긴밀하게 접합하여 <b>2가 염색체</b>를 형성합니다.",
+                    "핵막이 사라지고 방추사가 나타납니다."
+                ],
+                count: "핵심 특징: ★ 2가 염색체 형성 ★ (상동 염색체끼리 밀착 접합)"
+            },
+            {
+                name: "중기",
+                badge: "📍 감수 1분열 중기",
+                desc: [
+                    "접합한 <b>2가 염색체가 세포 가운데에 배열</b>합니다.",
+                    "방추사가 2가 염색체의 동원체에 부착됩니다."
+                ],
+                count: "배열: 2가 염색체가 세포 중앙에 정렬"
+            },
+            {
+                name: "후기",
+                badge: "📍 감수 1분열 후기",
+                desc: [
+                    "★ <b>상동 염색체가 분리</b>되어 각각 양 극으로 끌려갑니다.",
+                    "★ 염색체 수가 절반으로 줄어드는 핵심 시기입니다 ($2n \\rightarrow n$)!"
+                ],
+                count: "분리 대상: ★ 상동 염색체 분리 ★ (염색체 수 반감)"
+            },
+            {
+                name: "말기",
+                badge: "📍 감수 1분열 말기",
+                desc: [
+                    "핵막이 형성되고 세포질 분열로 <b>2개의 세포</b>가 만들어집니다.",
+                    "DNA 복제 과정(간기) 없이 바로 감수 2분열로 진행합니다."
+                ],
+                count: "결과: 2개 세포 형성 (각 세포 당 염색체 수 절반)"
+            }
+        ];
+
+        const MEIOSIS_DIV2_DATA = [
+            {
+                name: "전기",
+                badge: "📍 감수 2분열 전기",
+                desc: [
+                    "<b>간기(DNA 복제) 없이</b> 분열이 시작됩니다.",
+                    "각 세포에 2개의 염색체(큰 것 1개, 작은 것 1개)가 존재하며 방추사가 형성됩니다."
+                ],
+                count: "상태: DNA 복제 없음"
+            },
+            {
+                name: "중기",
+                badge: "📍 감수 2분열 중기",
+                desc: [
+                    "각 세포의 염색체가 세포 <b>가운데에 1줄로 배열</b>합니다."
+                ],
+                count: "배열: 세포 중앙에 1줄 정렬"
+            },
+            {
+                name: "후기",
+                badge: "📍 감수 2분열 후기",
+                desc: [
+                    "각 염색체의 <b>염색분체가 분리</b>되어 양 극으로 끌려갑니다."
+                ],
+                count: "분리 대상: ★ 염색분체 분리 ★ (염색체 수 변화 없음)"
+            },
+            {
+                name: "말기",
+                badge: "📍 감수 2분열 말기",
+                desc: [
+                    "핵막이 생성되고 각 세포 내부의 염색체가 실 형태(염색사)로 풀어집니다.",
+                    "<b>각 세포 안에는 큰 실 1개, 작은 실 1개</b>가 들어있습니다.",
+                    "최종적으로 염색체 수가 절반인 <b>4개의 딸세포(생식세포)</b>가 만들어집니다."
+                ],
+                count: "최종 결과: 4개의 딸세포 완성 (각 세포 당 큰 실 1개 + 작은 실 1개)"
+            }
+        ];
+
+        /* ===================================================================
+         * INITIALIZATION & TAB NAVIGATION
+         * =================================================================== */
+        window.onload = function() {
+            renderMeiosisProgressButtons();
+            renderCmpMeiosisProgressButtons();
+            updateMitosisTextUI();
+            updateMeiosisTextUI();
+            
+            requestAnimationFrame(animLoop);
+        };
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('nav button').forEach(b => {
+                b.classList.remove('active-tab', 'bg-white', 'shadow-sm', 'text-blue-600');
+                b.classList.add('text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`tab-${tab}`);
+            if (activeBtn) activeBtn.classList.add('active-tab');
+
+            ['mitosis', 'meiosis', 'compare', 'quiz'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+            });
+
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+        }
+
+        /* ===================================================================
+         * CANVAS MATH & DRAWING HELPERS
+         * =================================================================== */
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function drawCurvedStrand(ctx, x1, y1, cx1, cy1, cx2, cy2, x2, y2, color, width = 3) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.bezierCurveTo(cx1, cy1, cx2, cy2, x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawXChromosome(ctx, x, y, size, angle, redColor = true, chromatidSep = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            const mainColor = redColor ? '#ef4444' : '#3b82f6';
+            const lightColor = redColor ? '#fca5a5' : '#93c5fd';
+
+            ctx.lineWidth = Math.max(3, size * 0.28);
+            ctx.lineCap = 'round';
+
+            if (chromatidSep === 0) {
+                // Connected X shape
+                ctx.strokeStyle = mainColor;
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.4, -size * 0.7);
+                ctx.lineTo(size * 0.4, size * 0.7);
+                ctx.stroke();
+
+                ctx.strokeStyle = lightColor;
+                ctx.beginPath();
+                ctx.moveTo(size * 0.4, -size * 0.7);
+                ctx.lineTo(-size * 0.4, size * 0.7);
+                ctx.stroke();
+
+                // Centromere
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(0, 0, Math.max(3, size * 0.22), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            } else {
+                // Separated chromatids moving apart
+                ctx.save();
+                ctx.translate(-chromatidSep, 0);
+                ctx.strokeStyle = mainColor;
+                ctx.beginPath();
+                ctx.moveTo(size * 0.3, -size * 0.7);
+                ctx.lineTo(0, 0);
+                ctx.lineTo(size * 0.3, size * 0.7);
+                ctx.stroke();
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(0, 0, Math.max(3, size * 0.2), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(chromatidSep, 0);
+                ctx.strokeStyle = lightColor;
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.3, -size * 0.7);
+                ctx.lineTo(0, 0);
+                ctx.lineTo(-size * 0.3, size * 0.7);
+                ctx.stroke();
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(0, 0, Math.max(3, size * 0.2), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function drawCellBackground(ctx, w, h, nucleusOpacity = 1.0, spindleAlpha = 0.0, pinchFactor = 0.0, multiCells = 1) {
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+
+            if (multiCells === 1) {
+                ctx.save();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 4;
+                ctx.fillStyle = '#ffffff';
+
+                if (pinchFactor > 0.05) {
+                    const rX = w * 0.42;
+                    const rY = h * 0.42;
+                    const pinchDepth = pinchFactor * 0.22 * w;
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx - rX, cy);
+                    ctx.bezierCurveTo(cx - rX, cy - rY, cx - pinchDepth, cy - rY, cx, cy - rY * (1 - pinchFactor * 0.4));
+                    ctx.bezierCurveTo(cx + pinchDepth, cy - rY, cx + rX, cy - rY, cx + rX, cy);
+                    ctx.bezierCurveTo(cx + rX, cy + rY, cx + pinchDepth, cy + rY, cx, cy + rY * (1 - pinchFactor * 0.4));
+                    ctx.bezierCurveTo(cx - pinchDepth, cy + rY, cx - rX, cy + rY, cx - rX, cy);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, w * 0.42, h * 0.42, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                if (spindleAlpha > 0.01) {
+                    ctx.save();
+                    ctx.globalAlpha = spindleAlpha;
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 1.2;
+                    for (let i = -5; i <= 5; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(cx - w * 0.38, cy);
+                        ctx.quadraticCurveTo(cx, cy + i * (h * 0.06), cx + w * 0.38, cy);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                if (nucleusOpacity > 0.01) {
+                    ctx.save();
+                    ctx.globalAlpha = nucleusOpacity;
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([6, 6]);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, w * 0.32, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            } else if (multiCells === 2) {
+                const offset = w * 0.22;
+                [cx - offset, cx + offset].forEach(xCenter => {
+                    ctx.save();
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 3;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.ellipse(xCenter, cy, w * 0.21, h * 0.38, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (nucleusOpacity > 0.01) {
+                        ctx.globalAlpha = nucleusOpacity;
+                        ctx.strokeStyle = '#64748b';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.arc(xCenter, cy, w * 0.16, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+            } else if (multiCells === 4) {
+                const pts = [
+                    {x: cx - w * 0.2, y: cy - h * 0.2},
+                    {x: cx + w * 0.2, y: cy - h * 0.2},
+                    {x: cx - w * 0.2, y: cy + h * 0.2},
+                    {x: cx + w * 0.2, y: cy + h * 0.2}
+                ];
+                pts.forEach(p => {
+                    ctx.save();
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 2.5;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, w * 0.18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (nucleusOpacity > 0.01) {
+                        ctx.globalAlpha = nucleusOpacity;
+                        ctx.strokeStyle = '#64748b';
+                        ctx.lineWidth = 1.8;
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, w * 0.13, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+            }
+        }
+
+        /* ===================================================================
+         * SMOOTH MITOSIS ANIMATION RENDERER (0.0 to 4.0)
+         * =================================================================== */
+        function renderSmoothMitosis(ctx, w, h, p) {
+            const cx = w / 2;
+            const cy = h / 2;
+
+            const lSize = w * 0.07;
+            const sSize = w * 0.045;
+
+            if (p < 1.0) {
+                // Interphase (0.0) -> Prophase (1.0)
+                const t = p;
+                const nucOp = 1.0 - Math.pow(t, 2);
+                const spinAlpha = t;
+
+                drawCellBackground(ctx, w, h, nucOp, spinAlpha, 0, 1);
+
+                if (t < 0.6) {
+                    const strandAlpha = 1.0 - (t / 0.6);
+                    ctx.save();
+                    ctx.globalAlpha = strandAlpha;
+
+                    if (!mitosisDnaReplicated) {
+                        // DNA 복제 전: 큰 빨강 1, 큰 파랑 1, 작은 빨강 1, 작은 파랑 1
+                        drawCurvedStrand(ctx, cx-40, cy-30, cx-20, cy-50, cx+10, cy-20, cx-20, cy-10, '#ef4444', 3.5); // 큰 빨강 1
+                        drawCurvedStrand(ctx, cx-50, cy+20, cx-20, cy+40, cx+10, cy+10, cx-30, cy+50, '#3b82f6', 3.5); // 큰 파랑 1
+                        drawCurvedStrand(ctx, cx+20, cy-20, cx+45, cy-35, cx+35, cy, cx+25, cy+15, '#ef4444', 2.5);   // 작은 빨강 1
+                        drawCurvedStrand(ctx, cx+10, cy+30, cx+30, cy+50, cx+50, cy+25, cx+35, cy+40, '#3b82f6', 2.5); // 작은 파랑 1
+                    } else {
+                        // DNA 복제 후: 큰 빨강 2, 큰 파랑 2, 작은 빨강 2, 작은 파랑 2
+                        drawCurvedStrand(ctx, cx-40, cy-50, cx-20, cy-70, cx+10, cy-30, cx-30, cy-10, '#ef4444', 3.5);
+                        drawCurvedStrand(ctx, cx-10, cy-60, cx+20, cy-40, cx-10, cy-10, cx+30, cy-30, '#ef4444', 3.5);
+
+                        drawCurvedStrand(ctx, cx-60, cy+10, cx-30, cy+40, cx, cy+10, cx-40, cy+60, '#3b82f6', 3.5);
+                        drawCurvedStrand(ctx, cx-40, cy+20, cx-10, cy+50, cx+20, cy+20, cx-20, cy+70, '#3b82f6', 3.5);
+
+                        drawCurvedStrand(ctx, cx+20, cy-20, cx+50, cy-40, cx+40, cy+10, cx+30, cy+20, '#ef4444', 2.5);
+                        drawCurvedStrand(ctx, cx+40, cy-10, cx+60, cy-20, cx+50, cy+20, cx+20, cy+30, '#ef4444', 2.5);
+
+                        drawCurvedStrand(ctx, cx+10, cy+40, cx+30, cy+60, cx+50, cy+30, cx+40, cy+50, '#3b82f6', 2.5);
+                        drawCurvedStrand(ctx, cx+25, cy+30, cx+45, cy+50, cx+60, cy+20, cx+50, cy+45, '#3b82f6', 2.5);
+                    }
+
+                    ctx.restore();
+                }
+
+                if (t > 0.3) {
+                    const chromoAlpha = (t - 0.3) / 0.7;
+                    ctx.save();
+                    ctx.globalAlpha = chromoAlpha;
+
+                    drawXChromosome(ctx, lerp(cx - 50, cx - 45, t), lerp(cy - 40, cy - 50, t), lSize, lerp(0.8, 0.2, t), true);  // Large Red
+                    drawXChromosome(ctx, lerp(cx + 40, cx + 55, t), lerp(cy - 30, cy - 30, t), lSize, lerp(-0.6, -0.3, t), false); // Large Blue
+                    drawXChromosome(ctx, lerp(cx - 40, cx - 35, t), lerp(cy + 40, cy + 45, t), sSize, lerp(-0.4, -0.1, t), true); // Small Red
+                    drawXChromosome(ctx, lerp(cx + 30, cx + 45, t), lerp(cy + 30, cy + 35, t), sSize, lerp(0.6, 0.4, t), false); // Small Blue
+
+                    ctx.restore();
+                }
+
+            } else if (p < 2.0) {
+                // Prophase (1.0) -> Metaphase (2.0)
+                const t = p - 1.0;
+                drawCellBackground(ctx, w, h, 0, 1.0, 0, 1);
+
+                const xLR = lerp(cx - 45, cx, t); const yLR = lerp(cy - 50, cy - 70, t); const aLR = lerp(0.2, 0, t);
+                const xLB = lerp(cx + 55, cx, t); const yLB = lerp(cy - 30, cy - 22, t); const aLB = lerp(-0.3, 0, t);
+                const xSR = lerp(cx - 35, cx, t); const ySR = lerp(cy + 45, cy + 22, t); const aSR = lerp(-0.1, 0, t);
+                const xSB = lerp(cx + 45, cx, t); const ySB = lerp(cy + 35, cy + 70, t); const aSB = lerp(0.4, 0, t);
+
+                drawXChromosome(ctx, xLR, yLR, lSize, aLR, true);
+                drawXChromosome(ctx, xLB, yLB, lSize, aLB, false);
+                drawXChromosome(ctx, xSR, ySR, sSize, aSR, true);
+                drawXChromosome(ctx, xSB, ySB, sSize, aSB, false);
+
+            } else if (p < 3.0) {
+                // Metaphase (2.0) -> Anaphase (3.0)
+                const t = p - 2.0;
+                drawCellBackground(ctx, w, h, 0, 1.0, 0, 1);
+
+                const sep = t * (w * 0.16);
+
+                drawXChromosome(ctx, cx, cy - 70, lSize, 0, true, sep);  // Large Red
+                drawXChromosome(ctx, cx, cy - 22, lSize, 0, false, sep); // Large Blue
+                drawXChromosome(ctx, cx, cy + 22, sSize, 0, true, sep);  // Small Red
+                drawXChromosome(ctx, cx, cy + 70, sSize, 0, false, sep); // Small Blue
+
+            } else {
+                // Anaphase (3.0) -> Telophase (4.0)
+                const t = p - 3.0;
+
+                if (t < 0.8) {
+                    const pinch = t / 0.8;
+                    const sep = (w * 0.16) + t * (w * 0.05);
+                    const nucOp = Math.max(0, (t - 0.3) / 0.5);
+
+                    drawCellBackground(ctx, w, h, nucOp, 1.0 - t, pinch, 1);
+
+                    drawXChromosome(ctx, cx, cy - 70, lSize, 0, true, sep);
+                    drawXChromosome(ctx, cx, cy - 22, lSize, 0, false, sep);
+                    drawXChromosome(ctx, cx, cy + 22, sSize, 0, true, sep);
+                    drawXChromosome(ctx, cx, cy + 70, sSize, 0, false, sep);
+                } else {
+                    // Fully separated 2 daughter cells
+                    // Each cell nucleus MUST have: 1 Large Red, 1 Large Blue, 1 Small Red, 1 Small Blue
+                    const nucOp = (t - 0.8) / 0.2;
+                    drawCellBackground(ctx, w, h, 1.0, 0, 0, 2);
+
+                    const c1X = cx - w * 0.22;
+                    const c2X = cx + w * 0.22;
+
+                    [c1X, c2X].forEach(x => {
+                        // 1 Large Red strand
+                        drawCurvedStrand(ctx, x-25, cy-25, x-10, cy-40, x+5, cy-25, x-10, cy-15, '#ef4444', 3);
+                        // 1 Large Blue strand
+                        drawCurvedStrand(ctx, x-25, cy+15, x-10, cy+30, x+5, cy+15, x-10, cy+5, '#3b82f6', 3);
+                        // 1 Small Red strand
+                        drawCurvedStrand(ctx, x+10, cy-20, x+22, cy-10, x+18, cy, x+10, cy-5, '#ef4444', 2.2);
+                        // 1 Small Blue strand
+                        drawCurvedStrand(ctx, x+10, cy+10, x+22, cy+20, x+18, cy+30, x+10, cy+25, '#3b82f6', 2.2);
+                    });
+                }
+            }
+        }
+
+        /* ===================================================================
+         * SMOOTH MEIOSIS ANIMATION RENDERER
+         * =================================================================== */
+        function renderSmoothMeiosis(ctx, w, h, div, p) {
+            const cx = w / 2;
+            const cy = h / 2;
+
+            const lSize = w * 0.065;
+            const sSize = w * 0.042;
+
+            if (div === 1) {
+                // MEIOSIS 1
+                if (p < 1.0) {
+                    // Interphase (0.0) -> Prophase (1.0)
+                    const t = p;
+                    const nucOp = 1.0 - Math.pow(t, 2);
+                    drawCellBackground(ctx, w, h, nucOp, t, 0, 1);
+
+                    if (t < 0.5) {
+                        ctx.save();
+                        ctx.globalAlpha = 1.0 - (t / 0.5);
+
+                        if (!meiosisDnaReplicated) {
+                            // DNA 복제 전: 큰 빨강 1, 큰 파랑 1, 작은 빨강 1, 작은 파랑 1
+                            drawCurvedStrand(ctx, cx-40, cy-30, cx-20, cy-50, cx+10, cy-20, cx-20, cy-10, '#ef4444', 3.5);
+                            drawCurvedStrand(ctx, cx-50, cy+20, cx-20, cy+40, cx+10, cy+10, cx-30, cy+50, '#3b82f6', 3.5);
+                            drawCurvedStrand(ctx, cx+20, cy-20, cx+45, cy-35, cx+35, cy, cx+25, cy+15, '#ef4444', 2.5);
+                            drawCurvedStrand(ctx, cx+10, cy+30, cx+30, cy+50, cx+50, cy+25, cx+35, cy+40, '#3b82f6', 2.5);
+                        } else {
+                            // DNA 복제 후: 큰 빨강 2, 큰 파랑 2, 작은 빨강 2, 작은 파랑 2
+                            drawCurvedStrand(ctx, cx-40, cy-50, cx-20, cy-70, cx+10, cy-30, cx-30, cy-10, '#ef4444', 3.5);
+                            drawCurvedStrand(ctx, cx-10, cy-60, cx+20, cy-40, cx-10, cy-10, cx+30, cy-30, '#ef4444', 3.5);
+
+                            drawCurvedStrand(ctx, cx-60, cy+10, cx-30, cy+40, cx, cy+10, cx-40, cy+60, '#3b82f6', 3.5);
+                            drawCurvedStrand(ctx, cx-40, cy+20, cx-10, cy+50, cx+20, cy+20, cx-20, cy+70, '#3b82f6', 3.5);
+
+                            drawCurvedStrand(ctx, cx+20, cy-20, cx+50, cy-40, cx+40, cy+10, cx+30, cy+20, '#ef4444', 2.5);
+                            drawCurvedStrand(ctx, cx+40, cy-10, cx+60, cy-20, cx+50, cy+20, cx+20, cy+30, '#ef4444', 2.5);
+
+                            drawCurvedStrand(ctx, cx+10, cy+40, cx+30, cy+60, cx+50, cy+30, cx+40, cy+50, '#3b82f6', 2.5);
+                            drawCurvedStrand(ctx, cx+25, cy+30, cx+45, cy+50, cx+60, cy+20, cx+50, cy+45, '#3b82f6', 2.5);
+                        }
+
+                        ctx.restore();
+                    }
+
+                    if (t > 0.2) {
+                        const alpha = (t - 0.2) / 0.8;
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+
+                        // TIGHT BIVALENTS (2가 염색체) - Homologous pairs closely attached
+                        const PairGapL = lerp(w * 0.12, w * 0.024, t);
+                        const PairGapS = lerp(w * 0.10, w * 0.022, t);
+
+                        drawXChromosome(ctx, cx - PairGapL, cy - 40, lSize, 0, true);  // Large Red
+                        drawXChromosome(ctx, cx + PairGapL, cy - 40, lSize, 0, false); // Large Blue
+                        drawXChromosome(ctx, cx - PairGapS, cy + 40, sSize, 0, true);  // Small Red
+                        drawXChromosome(ctx, cx + PairGapS, cy + 40, sSize, 0, false); // Small Blue
+                        ctx.restore();
+                    }
+
+                } else if (p < 2.0) {
+                    // Prophase (1.0) -> Metaphase (2.0)
+                    const t = p - 1.0;
+                    drawCellBackground(ctx, w, h, 0, 1.0, 0, 1);
+
+                    // Tight bivalents at the equatorial plane
+                    const gapL = w * 0.024;
+                    const gapS = w * 0.022;
+
+                    drawXChromosome(ctx, cx - gapL, lerp(cy - 40, cy - 45, t), lSize, 0, true);
+                    drawXChromosome(ctx, cx + gapL, lerp(cy - 40, cy - 45, t), lSize, 0, false);
+                    drawXChromosome(ctx, cx - gapS, lerp(cy + 40, cy + 45, t), sSize, 0, true);
+                    drawXChromosome(ctx, cx + gapS, lerp(cy + 40, cy + 45, t), sSize, 0, false);
+
+                } else if (p < 3.0) {
+                    // Metaphase (2.0) -> Anaphase (3.0): Homologous chromosome separation
+                    const t = p - 2.0;
+                    drawCellBackground(ctx, w, h, 0, 1.0, 0, 1);
+
+                    const moveDist = t * (w * 0.18);
+
+                    drawXChromosome(ctx, cx - w * 0.024 - moveDist, cy - 45, lSize, 0, true);  // Red left
+                    drawXChromosome(ctx, cx + w * 0.024 + moveDist, cy - 45, lSize, 0, false); // Blue right
+                    drawXChromosome(ctx, cx - w * 0.022 - moveDist, cy + 45, sSize, 0, true);  // Red left
+                    drawXChromosome(ctx, cx + w * 0.022 + moveDist, cy + 45, sSize, 0, false); // Blue right
+
+                } else {
+                    // Anaphase (3.0) -> Telophase (4.0)
+                    const t = p - 3.0;
+                    if (t < 0.8) {
+                        const pinch = t / 0.8;
+                        drawCellBackground(ctx, w, h, (t - 0.3) / 0.5, 1.0 - t, pinch, 1);
+                        drawXChromosome(ctx, cx - w * 0.204, cy - 45, lSize, 0, true);
+                        drawXChromosome(ctx, cx + w * 0.204, cy - 45, lSize, 0, false);
+                        drawXChromosome(ctx, cx - w * 0.202, cy + 45, sSize, 0, true);
+                        drawXChromosome(ctx, cx + w * 0.202, cy + 45, sSize, 0, false);
+                    } else {
+                        drawCellBackground(ctx, w, h, 1.0, 0, 0, 2);
+                        const c1X = cx - w * 0.22;
+                        const c2X = cx + w * 0.22;
+
+                        drawXChromosome(ctx, c1X, cy - 30, lSize * 0.8, 0, true);
+                        drawXChromosome(ctx, c1X, cy + 30, sSize * 0.8, 0, true);
+
+                        drawXChromosome(ctx, c2X, cy - 30, lSize * 0.8, 0, false);
+                        drawXChromosome(ctx, c2X, cy + 30, sSize * 0.8, 0, false);
+                    }
+                }
+
+            } else {
+                // MEIOSIS 2
+                if (p < 1.0) {
+                    const t = p;
+                    drawCellBackground(ctx, w, h, 0, 1.0, 0, 2);
+                    const c1X = cx - w * 0.22;
+                    const c2X = cx + w * 0.22;
+
+                    drawXChromosome(ctx, c1X, lerp(cy - 40, cy - 30, t), lSize * 0.8, 0, true);
+                    drawXChromosome(ctx, c1X, lerp(cy + 40, cy + 30, t), sSize * 0.8, 0, true);
+
+                    drawXChromosome(ctx, c2X, lerp(cy - 40, cy - 30, t), lSize * 0.8, 0, false);
+                    drawXChromosome(ctx, c2X, lerp(cy + 40, cy + 30, t), sSize * 0.8, 0, false);
+
+                } else if (p < 2.0) {
+                    // Chromatid separation
+                    const t = p - 1.0;
+                    drawCellBackground(ctx, w, h, 0, 1.0, 0, 2);
+                    const c1X = cx - w * 0.22;
+                    const c2X = cx + w * 0.22;
+
+                    const sep = t * (w * 0.08);
+
+                    drawXChromosome(ctx, c1X, cy - 30, lSize * 0.8, 0, true, sep);
+                    drawXChromosome(ctx, c1X, cy + 30, sSize * 0.8, 0, true, sep);
+
+                    drawXChromosome(ctx, c2X, cy - 30, lSize * 0.8, 0, false, sep);
+                    drawXChromosome(ctx, c2X, cy + 30, sSize * 0.8, 0, false, sep);
+
+                } else {
+                    // Telophase 2: 4 Daughter cells
+                    // Each daughter cell MUST have 1 Large strand + 1 Small strand inside
+                    // Left 2 cells: (Large Red 1, Small Red 1), Right 2 cells: (Large Blue 1, Small Blue 1)
+                    const t = p - 2.0;
+                    drawCellBackground(ctx, w, h, t, 0, 0, 4);
+
+                    const pts = [
+                        {x: cx - w * 0.2, y: cy - h * 0.2, red: true},
+                        {x: cx - w * 0.2, y: cy + h * 0.2, red: true},
+                        {x: cx + w * 0.2, y: cy - h * 0.2, red: false},
+                        {x: cx + w * 0.2, y: cy + h * 0.2, red: false}
+                    ];
+
+                    pts.forEach(pt => {
+                        const col = pt.red ? '#ef4444' : '#3b82f6';
+                        // 1 Large strand
+                        drawCurvedStrand(ctx, pt.x - 18, pt.y - 12, pt.x - 5, pt.y - 25, pt.x + 10, pt.y - 10, pt.x, pt.y - 2, col, 2.8);
+                        // 1 Small strand
+                        drawCurvedStrand(ctx, pt.x - 10, pt.y + 10, pt.x + 5, pt.y + 20, pt.x + 18, pt.y + 8, pt.x + 8, pt.y + 2, col, 2.0);
+                    });
+                }
+            }
+        }
+
+        /* ===================================================================
+         * MAIN ANIMATION FRAME LOOP
+         * =================================================================== */
+        function animLoop(timestamp) {
+            const mC = document.getElementById('mitosisCanvas');
+            if (mC && currentTab === 'mitosis') {
+                updateAnimProgress(animStates.mitosis, timestamp, 4.0);
+                const ctx = mC.getContext('2d');
+                renderSmoothMitosis(ctx, mC.width, mC.height, animStates.mitosis.progress);
+            }
+
+            const meiC = document.getElementById('meiosisCanvas');
+            if (meiC && currentTab === 'meiosis') {
+                const maxP = animStates.meiosis.div === 1 ? 4.0 : 3.0;
+                updateAnimProgress(animStates.meiosis, timestamp, maxP);
+                const ctx = meiC.getContext('2d');
+                renderSmoothMeiosis(ctx, meiC.width, meiC.height, animStates.meiosis.div, animStates.meiosis.progress);
+            }
+
+            if (currentTab === 'compare') {
+                const cmpMC = document.getElementById('compareMitosisCanvas');
+                if (cmpMC) {
+                    updateAnimProgress(animStates.compareMitosis, timestamp, 4.0);
+                    const ctx = cmpMC.getContext('2d');
+                    renderSmoothMitosis(ctx, cmpMC.width, cmpMC.height, animStates.compareMitosis.progress);
+                }
+
+                const cmpMeiC = document.getElementById('compareMeiosisCanvas');
+                if (cmpMeiC) {
+                    const maxP = animStates.compareMeiosis.div === 1 ? 4.0 : 3.0;
+                    updateAnimProgress(animStates.compareMeiosis, timestamp, maxP);
+                    const ctx = cmpMeiC.getContext('2d');
+                    renderSmoothMeiosis(ctx, cmpMeiC.width, cmpMeiC.height, animStates.compareMeiosis.div, animStates.compareMeiosis.progress);
+                }
+            }
+
+            requestAnimationFrame(animLoop);
+        }
+
+        function updateAnimProgress(stateObj, timestamp, maxProgress) {
+            if (!stateObj.lastTime) stateObj.lastTime = timestamp;
+            const dt = (timestamp - stateObj.lastTime) / 1000;
+            stateObj.lastTime = timestamp;
+
+            if (stateObj.isPlaying) {
+                stateObj.progress += dt * 0.45;
+                if (stateObj.progress > maxProgress) {
+                    stateObj.progress = 0;
+                }
+                stateObj.targetStage = Math.floor(stateObj.progress);
+            } else {
+                stateObj.progress += (stateObj.targetStage - stateObj.progress) * 0.1;
+            }
+        }
+
+        /* ===================================================================
+         * UI CONTROLS & EVENT HANDLERS
+         * =================================================================== */
+        function setStage(key, stageIdx) {
+            const st = animStates[key];
+            if (!st) return;
+            st.targetStage = stageIdx;
+            st.isPlaying = false;
+            updatePlayBtnUI(key);
+
+            if (key === 'mitosis') updateMitosisTextUI();
+            if (key === 'meiosis') updateMeiosisTextUI();
+        }
+
+        function togglePlay(key) {
+            const st = animStates[key];
+            if (!st) return;
+            st.isPlaying = !st.isPlaying;
+            updatePlayBtnUI(key);
+        }
+
+        function updatePlayBtnUI(key) {
+            const btnMap = {
+                mitosis: 'btn-mitosis-play',
+                meiosis: 'btn-meiosis-play',
+                compareMitosis: 'btn-cmp-mitosis-play',
+                compareMeiosis: 'btn-cmp-meiosis-play'
+            };
+            const btn = document.getElementById(btnMap[key]);
+            if (!btn) return;
+
+            const isP = animStates[key].isPlaying;
+            btn.innerHTML = isP ? `<i class="fa-solid fa-pause"></i> 일시 정지` : `<i class="fa-solid fa-play"></i> 자동 재생`;
+            btn.className = isP 
+                ? 'bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition'
+                : 'bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition';
+        }
+
+        function repeatCurrentStage(key) {
+            const st = animStates[key];
+            if (!st) return;
+            st.progress = st.targetStage;
+            st.isPlaying = false;
+            updatePlayBtnUI(key);
+        }
+
+        function setMitosisDnaState(isReplicated) {
+            mitosisDnaReplicated = isReplicated;
+            const bPre = document.getElementById('btn-m-dna-pre');
+            const bPost = document.getElementById('btn-m-dna-post');
+            if (!isReplicated) {
+                bPre.className = 'px-3 py-1 rounded-md bg-white shadow text-blue-700 transition font-bold';
+                bPost.className = 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+            } else {
+                bPost.className = 'px-3 py-1 rounded-md bg-white shadow text-blue-700 transition font-bold';
+                bPre.className = 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+            }
+            updateMitosisTextUI();
+        }
+
+        function updateMitosisTextUI() {
+            const idx = animStates.mitosis.targetStage;
+            const data = MITOSIS_DATA[idx];
+            document.getElementById('mitosis-stage-badge').innerText = data.badge;
+            document.getElementById('mitosis-title').innerText = data.name + " 핵심 특징";
+            
+            if (idx === 0) {
+                document.getElementById('mitosis-dna-toggle-container').classList.remove('hidden');
+                document.getElementById('mitosis-count-info').innerHTML = mitosisDnaReplicated ? data.countPost : data.countPre;
+            } else {
+                document.getElementById('mitosis-dna-toggle-container').classList.add('hidden');
+                document.getElementById('mitosis-count-info').innerHTML = data.count;
+            }
+
+            const listEl = document.getElementById('mitosis-desc-list');
+            listEl.innerHTML = data.desc.map(d => `<li class="flex items-start gap-2"><i class="fa-solid fa-angle-right text-blue-500 mt-1"></i><span>${d}</span></li>`).join('');
+
+            for (let i = 0; i < 5; i++) {
+                const btn = document.getElementById(`m-stage-${i}`);
+                if (btn) {
+                    btn.className = (i === idx) 
+                        ? 'p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 transition font-bold shadow-sm'
+                        : 'p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition';
+                }
+            }
+        }
+
+        function setMeiosisDnaState(isReplicated) {
+            meiosisDnaReplicated = isReplicated;
+            const bPre = document.getElementById('btn-mei-dna-pre');
+            const bPost = document.getElementById('btn-mei-dna-post');
+            if (!isReplicated) {
+                bPre.className = 'px-3 py-1 rounded-md bg-white shadow text-purple-700 transition font-bold';
+                bPost.className = 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+            } else {
+                bPost.className = 'px-3 py-1 rounded-md bg-white shadow text-purple-700 transition font-bold';
+                bPre.className = 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+            }
+            updateMeiosisTextUI();
+        }
+
+        function setMeiosisDiv(div) {
+            animStates.meiosis.div = div;
+            animStates.meiosis.targetStage = 0;
+            animStates.meiosis.progress = 0;
+
+            const b1 = document.getElementById('btn-div-1');
+            const b2 = document.getElementById('btn-div-2');
+            if (div === 1) {
+                b1.className = 'px-3 py-1 rounded-md bg-white shadow-sm text-purple-700 font-bold';
+                b2.className = 'px-3 py-1 rounded-md text-slate-600';
+            } else {
+                b2.className = 'px-3 py-1 rounded-md bg-white shadow-sm text-purple-700 font-bold';
+                b1.className = 'px-3 py-1 rounded-md text-slate-600';
+            }
+
+            renderMeiosisProgressButtons();
+            updateMeiosisTextUI();
+        }
+
+        function renderMeiosisProgressButtons() {
+            const container = document.getElementById('meiosis-steps-container');
+            const stages = animStates.meiosis.div === 1 ? MEIOSIS_DIV1_DATA : MEIOSIS_DIV2_DATA;
+
+            container.innerHTML = stages.map((st, i) => `
+                <button onclick="setStage('meiosis', ${i})" id="mei-stage-${i}" class="p-2.5 rounded-xl border-2 ${i === animStates.meiosis.targetStage ? 'border-purple-600 bg-purple-50 text-purple-700 font-bold' : 'border-slate-200 bg-slate-50 text-slate-600'} transition">
+                    ${st.name}
+                </button>
+            `).join('');
+        }
+
+        function updateMeiosisTextUI() {
+            const idx = animStates.meiosis.targetStage;
+            const data = (animStates.meiosis.div === 1 ? MEIOSIS_DIV1_DATA : MEIOSIS_DIV2_DATA)[idx];
+            document.getElementById('meiosis-stage-badge').innerText = data.badge;
+            document.getElementById('meiosis-title').innerText = data.name + " 핵심 특징";
+
+            if (animStates.meiosis.div === 1 && idx === 0) {
+                document.getElementById('meiosis-dna-toggle-container').classList.remove('hidden');
+                document.getElementById('meiosis-count-info').innerHTML = meiosisDnaReplicated ? data.countPost : data.countPre;
+            } else {
+                document.getElementById('meiosis-dna-toggle-container').classList.add('hidden');
+                document.getElementById('meiosis-count-info').innerHTML = data.count;
+            }
+
+            const listEl = document.getElementById('meiosis-desc-list');
+            listEl.innerHTML = data.desc.map(d => `<li class="flex items-start gap-2"><i class="fa-solid fa-angle-right text-purple-500 mt-1"></i><span>${d}</span></li>`).join('');
+
+            renderMeiosisProgressButtons();
+        }
+
+        function setCmpMeiosisDiv(div) {
+            animStates.compareMeiosis.div = div;
+            animStates.compareMeiosis.targetStage = 0;
+            animStates.compareMeiosis.progress = 0;
+
+            const b1 = document.getElementById('cmp-btn-div-1');
+            const b2 = document.getElementById('cmp-btn-div-2');
+            if (div === 1) {
+                b1.className = 'px-2 py-0.5 rounded bg-white shadow text-purple-700 font-bold';
+                b2.className = 'px-2 py-0.5 rounded text-slate-600';
+            } else {
+                b2.className = 'px-2 py-0.5 rounded bg-white shadow text-purple-700 font-bold';
+                b1.className = 'px-2 py-0.5 rounded text-slate-600';
+            }
+
+            renderCmpMeiosisProgressButtons();
+        }
+
+        function renderCmpMeiosisProgressButtons() {
+            const container = document.getElementById('cmp-meiosis-stage-btns');
+            const stages = animStates.compareMeiosis.div === 1 ? MEIOSIS_DIV1_DATA : MEIOSIS_DIV2_DATA;
+
+            container.innerHTML = stages.map((st, i) => `
+                <button onclick="setStage('compareMeiosis', ${i})" id="cmp-mei-${i}" class="p-1.5 rounded-lg border ${i === animStates.compareMeiosis.targetStage ? 'border-purple-600 bg-purple-50 text-purple-700 font-bold' : 'border-slate-200 text-slate-600'}">
+                    ${st.name}
+                </button>
+            `).join('');
+        }
+
+        /* ===================================================================
+         * QUIZ ENGINE & QUESTION BANK
+         * =================================================================== */
+        function selectQuizCategory(cat) {
+            quizCategory = cat;
+            ['mitosis', 'meiosis', 'both'].forEach(c => {
+                const btn = document.getElementById(`qcat-${c}`);
+                if (c === cat) {
+                    btn.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-xs sm:text-sm text-center transition';
+                } else {
+                    btn.className = 'p-3 rounded-xl border-2 border-slate-200 text-slate-700 font-bold text-xs sm:text-sm text-center hover:bg-slate-50 transition';
+                }
+            });
+        }
+
+        function selectQuizLevel(lvl) {
+            quizLevel = lvl;
+            [1, 2, 3].forEach(l => {
+                const btn = document.getElementById(`qlvl-${l}`);
+                if (l === lvl) {
+                    btn.className = 'w-full p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/50 text-left flex items-center justify-between transition';
+                } else {
+                    btn.className = 'w-full p-3.5 rounded-xl border-2 border-slate-200 hover:bg-slate-50 text-left flex items-center justify-between transition';
+                }
+            });
+        }
+
+        function generateQuestions() {
+            const list = [];
+
+            if (quizLevel === 1) {
+                if (quizCategory === 'mitosis' || quizCategory === 'both') {
+                    list.push({
+                        q: "다음 그림이 나타내는 체세포 분열 단계는 무엇일까요?",
+                        drawType: 'mitosis_mid',
+                        options: ["분열 전(간기)", "전기", "중기", "후기"],
+                        ans: "중기",
+                        exp: "염색체가 세포 가운데(적도면)에 1줄로 정렬해 있는 시기는 '중기'입니다."
+                    });
+                    list.push({
+                        q: "다음 그림처럼 염색분체가 양 극으로 분리되어 이동하는 체세포 분열 단계는?",
+                        drawType: 'mitosis_ana',
+                        options: ["전기", "중기", "후기", "말기"],
+                        ans: "후기",
+                        exp: "체세포 분열 후기에는 각 염색체의 염색분체가 분리되어 양쪽 극으로 끌려갑니다."
+                    });
+                }
+                if (quizCategory === 'meiosis' || quizCategory === 'both') {
+                    list.push({
+                        q: "다음 그림처럼 상동염색체가 접합한 '2가 염색체'가 형성되는 단계는?",
+                        drawType: 'meiosis1_pro',
+                        options: ["감수 1분열 전기", "감수 1분열 후기", "감수 2분열 중기", "감수 2분열 말기"],
+                        ans: "감수 1분열 전기",
+                        exp: "2가 염색체는 감수 1분열 전기에 상동 염색체 2개가 밀착 접합하여 만들어집니다."
+                    });
+                    list.push({
+                        q: "다음 그림처럼 상동 염색체가 양 극으로 분리되어 염색체 수가 반으로 줄어드는 단계는?",
+                        drawType: 'meiosis1_ana',
+                        options: ["체세포 분열 후기", "감수 1분열 후기", "감수 2분열 후기", "감수 2분열 중기"],
+                        ans: "감수 1분열 후기",
+                        exp: "감수 1분열 후기에는 상동 염색체가 분리되므로 염색체 수가 절반으로 감소합니다."
+                    });
+                }
+            }
+
+            if (quizLevel === 2) {
+                if (quizCategory === 'mitosis' || quizCategory === 'both') {
+                    list.push({
+                        q: "체세포 분열 후기에는 각 염색체의 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )(이)가 분리되어 양 극으로 이동한다.",
+                        type: 'short',
+                        ans: "염색분체",
+                        exp: "정답은 '염색분체'입니다. 체세포 분열 후기에는 원본과 복사본인 염색분체가 분리됩니다."
+                    });
+                    list.push({
+                        q: "체세포 분열 결과 만들어지는 딸세포의 개수는 모두 ( &nbsp;&nbsp;&nbsp; )개이다.",
+                        type: 'short',
+                        ans: "2",
+                        exp: "정답은 '2'개입니다."
+                    });
+                }
+                if (quizCategory === 'meiosis' || quizCategory === 'both') {
+                    list.push({
+                        q: "감수 1분열 전기에 상동 염색체 2개가 접합하여 형성되는 염색체를 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 염색체라고 한다.",
+                        type: 'short',
+                        ans: "2가",
+                        exp: "정답은 '2가' 염색체입니다."
+                    });
+                    list.push({
+                        q: "감수 분열 결과 최종적으로 완성되는 딸세포의 개수는 모두 ( &nbsp;&nbsp;&nbsp; )개이다.",
+                        type: 'short',
+                        ans: "4",
+                        exp: "정답은 '4'개입니다. 감수 분열은 연속 2회 분열하여 4개의 딸세포를 형성합니다."
+                    });
+                }
+            }
+
+            if (quizLevel === 3) {
+                list.push({
+                    q: "체세포 분열 후기와 감수 1분열 후기의 가장 결정적인 차이점은 무엇인가요?",
+                    options: [
+                        "체세포는 염색분체가 분리되고, 감수 1분열은 상동 염색체가 분리된다.",
+                        "체세포는 상동 염색체가 분리되고, 감수 1분열은 염색분체가 분리된다.",
+                        "둘 다 염색분체가 분리되지만 분열 횟수가 다르다.",
+                        "체세포는 핵막이 나타나고 감수 1분열은 핵막이 사라진다."
+                    ],
+                    ans: "체세포는 염색분체가 분리되고, 감수 1분열은 상동 염색체가 분리된다.",
+                    exp: "체세포 분열 후기에는 염색분체가 분리되어 염색체 수가 유지되지만, 감수 1분열 후기에는 상동 염색체가 분리되어 염색체 수가 절반으로 감소합니다."
+                });
+            }
+
+            return list;
+        }
+
+        function startQuizSession() {
+            quizQuestions = generateQuestions();
+            if (quizQuestions.length === 0) {
+                alert("선택하신 조건에 해당하는 퀴즈 항목이 없습니다. 옵션을 변경해 보세요!");
+                return;
+            }
+
+            currentQuizIndex = 0;
+            userScore = 0;
+
+            document.getElementById('quiz-config-screen').classList.add('hidden');
+            document.getElementById('quiz-active-screen').classList.remove('hidden');
+
+            document.getElementById('quiz-badge-category').innerText = 
+                quizCategory === 'mitosis' ? '체세포 분열' : (quizCategory === 'meiosis' ? '감수 분열' : '둘 다 (혼합)');
+            document.getElementById('quiz-badge-level').innerText = `${quizLevel}단계`;
+            document.getElementById('quiz-total-num').innerText = quizQuestions.length;
+
+            loadQuizQuestion();
+        }
+
+        function loadQuizQuestion() {
+            const q = quizQuestions[currentQuizIndex];
+            document.getElementById('quiz-current-num').innerText = currentQuizIndex + 1;
+            document.getElementById('quiz-question-text').innerHTML = q.q;
+
+            const resBox = document.getElementById('quiz-result-box');
+            resBox.classList.add('hidden');
+            document.getElementById('quiz-action-area').classList.remove('hidden');
+
+            const wrapper = document.getElementById('quiz-canvas-wrapper');
+            const canvas = document.getElementById('quizCanvas');
+            if (q.drawType) {
+                wrapper.classList.remove('hidden');
+                drawQuizIllustration(canvas, q.drawType);
+            } else {
+                wrapper.classList.add('hidden');
+            }
+
+            const inputArea = document.getElementById('quiz-input-area');
+            inputArea.innerHTML = '';
+
+            if (q.type === 'short') {
+                inputArea.innerHTML = `
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-600">단답형 정답 입력:</label>
+                        <input type="text" id="quiz-short-input" class="w-full p-3 border-2 border-slate-200 rounded-xl font-bold text-slate-800 focus:border-blue-600 outline-none" placeholder="정답을 여기에 입력하세요">
+                    </div>
+                `;
+            } else {
+                inputArea.innerHTML = q.options.map((opt, i) => `
+                    <label class="flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition">
+                        <input type="radio" name="quiz-opt" value="${opt}" class="w-4 h-4 text-blue-600">
+                        <span class="text-sm font-semibold text-slate-800">${opt}</span>
+                    </label>
+                `).join('');
+            }
+        }
+
+        function drawQuizIllustration(canvas, type) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            if (type === 'mitosis_mid') {
+                renderSmoothMitosis(ctx, w, h, 2.0);
+            } else if (type === 'mitosis_ana') {
+                renderSmoothMitosis(ctx, w, h, 3.0);
+            } else if (type === 'meiosis1_pro') {
+                renderSmoothMeiosis(ctx, w, h, 1, 1.0);
+            } else if (type === 'meiosis1_ana') {
+                renderSmoothMeiosis(ctx, w, h, 1, 3.0);
+            }
+        }
+
+        function submitQuizAnswer() {
+            const q = quizQuestions[currentQuizIndex];
+            let userAns = '';
+
+            if (q.type === 'short') {
+                const input = document.getElementById('quiz-short-input');
+                userAns = input ? input.value.trim() : '';
+            } else {
+                const checked = document.querySelector('input[name="quiz-opt"]:checked');
+                userAns = checked ? checked.value : '';
+            }
+
+            if (!userAns) {
+                alert("정답을 입력하거나 선택해 주세요!");
+                return;
+            }
+
+            const isCorrect = userAns.toLowerCase() === q.ans.toLowerCase() || userAns.includes(q.ans);
+
+            const resBox = document.getElementById('quiz-result-box');
+            const resTitle = document.getElementById('quiz-result-title');
+            const resExp = document.getElementById('quiz-result-explanation');
+
+            document.getElementById('quiz-action-area').classList.add('hidden');
+            resBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                userScore++;
+                resBox.className = 'p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
+                resTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i> 정답입니다! 🎉`;
+            } else {
+                resBox.className = 'p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-900 space-y-2';
+                resTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 text-xl"></i> 틀렸습니다! ❌ (바른 정답: ${q.ans})`;
+            }
+
+            resExp.innerHTML = `<b>[개념 해설]</b> ${q.exp}`;
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                alert(`🎉 모든 퀴즈 완료!\n최종 점수: ${userScore} / ${quizQuestions.length} 문제 정답!`);
+                document.getElementById('quiz-active-screen').classList.add('hidden');
+                document.getElementById('quiz-config-screen').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
